@@ -50,6 +50,8 @@ export * from "./blocks/data-table"
 // Hooks
 export { usePrompt } from "./hooks/use-prompt"
 export { useToggleState } from "./hooks/use-toggle-state"
+export { useExtension } from "./hooks/use-extension"
+export { ExtensionContext, type ExtensionApi } from "./hooks/extension-context"
 
 // Utils
 export { clx } from "./utils/clx"
