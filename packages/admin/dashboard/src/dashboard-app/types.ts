@@ -6,6 +6,7 @@ import {
   InjectionZone,
   NestedRoutePosition,
 } from "@medusajs/admin-shared"
+import { LayoutDefinition } from "@medusajs/ui"
 import { ComponentType } from "react"
 import { LoaderFunction } from "react-router-dom"
 import { z } from "zod"
@@ -98,6 +99,10 @@ export type I18nModule = {
   resources: I18nExtension
 }
 
+export type LayoutModule = {
+  layouts: LayoutDefinition[]
+}
+
 export type MenuItemKey = "coreExtensions" | "settingsExtensions"
 
 export type FormField = FormFieldExtension & {
@@ -131,7 +136,9 @@ export type DisplayMap = Map<
 
 export type MenuMap = Map<MenuItemKey, INavItem[]>
 
-export type WidgetMap = Map<InjectionZone, React.ComponentType[]>
+export type WidgetMap = Map<InjectionZone, WidgetExtension[]>
+
+export type LayoutMap = Map<string, LayoutDefinition>
 
 export type DashboardPlugin = {
   formModule: FormModule
@@ -140,4 +147,5 @@ export type DashboardPlugin = {
   widgetModule: WidgetModule
   routeModule: RouteModule
   i18nModule?: I18nModule
+  layoutModule?: LayoutModule
 }

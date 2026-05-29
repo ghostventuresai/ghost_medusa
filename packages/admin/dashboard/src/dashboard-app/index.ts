@@ -6,6 +6,7 @@ export * from "./routes/utils"
 export {
   type DisplayModule,
   type FormModule,
+  type LayoutModule,
   type MenuItemModule,
   type RouteModule,
   type WidgetModule,

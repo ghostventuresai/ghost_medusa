@@ -12375,6 +12375,32 @@
       ],
       "additionalProperties": false
     },
+    "layouts": {
+      "type": "object",
+      "properties": {
+        "singleColumn": {
+          "type": "string"
+        },
+        "twoColumn": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "object",
+          "properties": {
+            "main": {
+              "type": "string"
+            },
+            "sidebar": {
+              "type": "string"
+            }
+          },
+          "required": ["main", "sidebar"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["singleColumn", "twoColumn", "sections"],
+      "additionalProperties": false
+    },
     "views": {
       "type": "object",
       "properties": {

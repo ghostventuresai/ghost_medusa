@@ -19,6 +19,7 @@ import coreTranslations from "../i18n/translations"
 import { getRouteMap } from "./routes/get-route.map"
 import { createRouteMap, getRouteExtensions } from "./routes/utils"
 import { sortMenuItemsByRank } from "./utils/sort-menu-items-by-rank"
+import { CORE_LAYOUTS } from "./core-layouts"
 import {
   ConfigExtension,
   ConfigField,
@@ -32,12 +33,20 @@ import {
   FormFieldMap,
   FormZoneMap,
   I18nExtension,
+  LayoutMap,
   MenuItemExtension,
   MenuItemKey,
   MenuMap,
+  WidgetExtension,
   WidgetMap,
   ZoneStructure,
 } from "./types"
+import {
+  AFTER_ORDER,
+  BEFORE_ORDER,
+  LayoutDefinition,
+  SectionWidgetMap,
+} from "@medusajs/ui"
 
 type DashboardAppProps = {
   plugins: DashboardPlugin[]
@@ -52,6 +61,7 @@ const OPTIONAL_LAST_SEGMENT_MATCH = /\/([^/])+\?$/
 
 export class DashboardApp {
   private widgets: WidgetMap
+  private layouts: LayoutMap
   private menus: MenuMap
   private fields: FormFieldMap
   private configs: ConfigFieldMap
@@ -62,6 +72,7 @@ export class DashboardApp {
 
   constructor({ plugins }: DashboardAppProps) {
     this.widgets = this.populateWidgets(plugins)
+    this.layouts = this.populateLayouts(plugins)
     this.menus = this.populateMenus(plugins)
 
     const { coreRoutes, settingsRoutes } = this.populateRoutes(plugins)
@@ -97,7 +108,7 @@ export class DashboardApp {
   }
 
   private populateWidgets(plugins: DashboardPlugin[]) {
-    const registry = new Map<InjectionZone, React.ComponentType[]>()
+    const registry = new Map<InjectionZone, WidgetExtension[]>()
 
     plugins.forEach((plugin) => {
       const widgets = plugin.widgetModule.widgets
@@ -110,8 +121,22 @@ export class DashboardApp {
           if (!registry.has(zone)) {
             registry.set(zone, [])
           }
-          registry.get(zone)!.push(widget.Component)
+          registry.get(zone)!.push(widget)
         })
+      })
+    })
+
+    return registry
+  }
+
+  private populateLayouts(plugins: DashboardPlugin[]) {
+    const registry = new Map<string, LayoutDefinition>()
+
+    CORE_LAYOUTS.forEach((layout) => registry.set(layout.id, layout))
+
+    plugins.forEach((plugin) => {
+      plugin.layoutModule?.layouts?.forEach((layout) => {
+        registry.set(layout.id, layout)
       })
     })
 
@@ -433,8 +458,80 @@ export class DashboardApp {
     return this.menus.get(path) || []
   }
 
-  private getWidgets(zone: InjectionZone) {
-    return this.widgets.get(zone) || []
+  private getWidgets(zone: InjectionZone): React.ComponentType[] {
+    return (this.widgets.get(zone) || []).map((w) => w.Component)
+  }
+
+  private getLayout(layoutId: string): LayoutDefinition | undefined {
+    return this.layouts.get(layoutId)
+  }
+
+  /**
+   * Returns widgets for a given base zone grouped by layout section.
+   *
+   * Zone suffixes determine section and order:
+   *   "before"      → main section, order BEFORE_ORDER
+   *   "after"       → main section, order AFTER_ORDER
+   *   "side.before" → sidebar section, order BEFORE_ORDER
+   *   "side.after"  → sidebar section, order AFTER_ORDER
+   */
+  private getWidgetsForSections(
+    route: string,
+    sections: string[]
+  ): SectionWidgetMap {
+    const result: SectionWidgetMap = {}
+
+    sections.forEach((sectionId) => {
+      result[sectionId] = []
+    })
+
+    for (const [zone, extensions] of this.widgets.entries()) {
+      if (!zone.startsWith(route + ".")) {
+        continue
+      }
+
+      const suffix = zone.slice(route.length + 1)
+
+      let defaultSection: string
+      let defaultOrder: number
+
+      // TODO: cleanup once custom layouts are supported and 
+      // old zones that don't follow the {route}.{section}.{position} pattern are deprecated
+      // eg "product.details.before" would become "product.details.main.before"
+      if (suffix === "before") {
+        defaultSection = "main"
+        defaultOrder = BEFORE_ORDER
+      } else if (suffix === "after") {
+        defaultSection = "main"
+        defaultOrder = AFTER_ORDER
+      } else if (suffix === "side.before") {
+        defaultSection = "sidebar"
+        defaultOrder = BEFORE_ORDER
+      } else if (suffix === "side.after") {
+        defaultSection = "sidebar"
+        defaultOrder = AFTER_ORDER
+      } else {
+        defaultSection = sections[0]
+        defaultOrder = AFTER_ORDER
+      }
+
+      if (!result[defaultSection]) {
+        result[defaultSection] = []
+      }
+
+      extensions.forEach((ext) => {
+        result[defaultSection].push({
+          Component: ext.Component,
+          order: defaultOrder,
+        })
+      })
+    }
+
+    for (const section of Object.keys(result)) {
+      result[section].sort((a, b) => a.order - b.order)
+    }
+
+    return result
   }
 
   private getFormFields(
@@ -471,6 +568,8 @@ export class DashboardApp {
     return {
       getMenu: this.getMenu.bind(this),
       getWidgets: this.getWidgets.bind(this),
+      getLayout: this.getLayout.bind(this),
+      getWidgetsForSections: this.getWidgetsForSections.bind(this),
       getFormFields: this.getFormFields.bind(this),
       getFormConfigs: this.getFormConfigs.bind(this),
       getDisplays: this.getDisplays.bind(this),
