@@ -35,6 +35,7 @@ export const getOrderPaymentStatus = (
     ],
     canceled: [t("orders.payment.status.canceled"), "red"],
     requires_action: [t("orders.payment.status.requiresAction"), "orange"],
+    chargeback: [t("orders.payment.status.chargeback"), "red"],
   }[status] as [string, "red" | "orange" | "green"]
 
   return { label, color }
