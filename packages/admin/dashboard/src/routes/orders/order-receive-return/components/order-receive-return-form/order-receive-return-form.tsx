@@ -294,6 +294,7 @@ export function OrderReceiveReturnForm({
                                 type="number"
                                 value={value ?? 0}
                                 className="bg-ui-bg-field-component text-right [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                dir="ltr"
                                 onChange={(e) => {
                                   const value =
                                     e.target.value === ""
