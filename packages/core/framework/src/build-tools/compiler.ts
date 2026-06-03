@@ -191,9 +191,20 @@ export class Compiler {
     const ts = await this.#loadTSCompiler()
     const filesToCompile = tsConfig.fileNames.filter((fileName) => {
       const relativeFileName = path.relative(this.#projectRoot, fileName)
-      return !chunksToIgnore.some((chunk) =>
-        relativeFileName.includes(`${chunk}`)
-      )
+
+      const normalizedFile = relativeFileName.split(path.sep).join("/")
+
+      return !chunksToIgnore.some((chunk) => {
+        const normalizedChunk = chunk.split(/[\\/]/).join("/")
+
+        if (!normalizedChunk.includes("/")) {
+          // single-segment: match against path segments only
+          return normalizedFile.split("/").includes(normalizedChunk)
+        }
+
+        // multi-segment: match as a path prefix
+        return normalizedFile.startsWith(normalizedChunk + "/")
+      })
     })
 
     /**
