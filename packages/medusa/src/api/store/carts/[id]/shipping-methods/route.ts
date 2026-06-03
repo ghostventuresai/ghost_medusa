@@ -12,9 +12,17 @@ export const POST = async (
 ) => {
   const payload = req.validatedBody
 
+  const options =
+    "option_ids" in payload
+      ? payload.option_ids.map((id, idx) => ({
+          id,
+          data: payload.data?.[idx],
+        }))
+      : [{ id: payload.option_id, data: payload.data }]
+
   await addShippingMethodToCartWorkflow(req.scope).run({
     input: {
-      options: [{ id: payload.option_id, data: payload.data }],
+      options,
       cart_id: req.params.id,
       additional_data: payload.additional_data,
     },
