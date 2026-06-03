@@ -12,7 +12,6 @@ export interface EntityReference {
   type: string
   id: string | number
   field?: string
-  isInArray?: boolean
 }
 
 export interface InvalidationEvent {
@@ -55,8 +54,7 @@ export class CacheInvalidationParser {
    */
   parseObjectForEntities(
     obj: any,
-    parentType?: string,
-    isInArray: boolean = false
+    parentType?: string
   ): EntityReference[] {
     const entities: EntityReference[] = []
 
@@ -70,7 +68,6 @@ export class CacheInvalidationParser {
       entities.push({
         type: detectedType,
         id: obj.id,
-        isInArray,
       })
     }
 
@@ -83,8 +80,7 @@ export class CacheInvalidationParser {
           entities.push(
             ...this.parseObjectForEntities(
               item,
-              this.getRelationshipType(detectedType, key),
-              true
+              this.getRelationshipType(detectedType, key)
             )
           )
         })
@@ -92,8 +88,7 @@ export class CacheInvalidationParser {
         entities.push(
           ...this.parseObjectForEntities(
             value,
-            this.getRelationshipType(detectedType, key),
-            false
+            this.getRelationshipType(detectedType, key)
           )
         )
       }
@@ -188,10 +183,7 @@ export class CacheInvalidationParser {
   /**
    * Build invalidation events based on parsed entities
    */
-  buildInvalidationEvents(
-    entities: EntityReference[],
-    operation: "created" | "updated" | "deleted" = "updated"
-  ): InvalidationEvent[] {
+  buildInvalidationEvents(entities: EntityReference[]): InvalidationEvent[] {
     const events: InvalidationEvent[] = []
     const processedEntities = new Set<string>()
 
@@ -207,7 +199,7 @@ export class CacheInvalidationParser {
         (e) => e.type !== entity.type || e.id !== entity.id
       )
 
-      const affectedKeys = this.buildAffectedCacheKeys(entity, operation)
+      const affectedKeys = this.buildAffectedCacheKeys(entity)
 
       events.push({
         entityType: entity.type,
@@ -223,19 +215,16 @@ export class CacheInvalidationParser {
   /**
    * Build list of cache keys that should be invalidated
    */
-  private buildAffectedCacheKeys(
-    entity: EntityReference,
-    operation: "created" | "updated" | "deleted" = "updated"
-  ): string[] {
+  private buildAffectedCacheKeys(entity: EntityReference): string[] {
     const keys = new Set<string>()
 
     keys.add(`${entity.type}:${entity.id}`)
 
-    // Add list key only if entity was found in an array context or if an event of type created or
-    // deleted is triggered
-    if (entity.isInArray || ["created", "deleted"].includes(operation)) {
-      keys.add(`${entity.type}:list:*`)
-    }
+    // Always invalidate list caches for any mutation. The cache layer cannot
+    // know which entity fields are filter-relevant, so an `updated` event on
+    // an entity that was previously filtered out of cached lists (e.g. a
+    // draft product becoming published) must still invalidate those lists.
+    keys.add(`${entity.type}:list:*`)
 
     return Array.from(keys)
   }
