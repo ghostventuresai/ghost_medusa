@@ -84,14 +84,12 @@ export const createOrUpdateOrderPaymentCollectionWorkflow = createWorkflow(
 
     const { data: existingPaymentCollection } = useQueryGraphStep({
       entity: "payment_collection",
-      fields: ["id", "status"],
+      fields: ["id", "status", "amount"],
       filters: {
         id: orderPaymentCollectionIds,
         status: [
-          // To update the collection amoun
           PaymentCollectionStatus.NOT_PAID,
           PaymentCollectionStatus.AWAITING,
-          // To cancel the authorized payments and create a new collection
           PaymentCollectionStatus.AUTHORIZED,
           PaymentCollectionStatus.PARTIALLY_AUTHORIZED,
         ],
@@ -99,13 +97,34 @@ export const createOrUpdateOrderPaymentCollectionWorkflow = createWorkflow(
       options: { isList: false },
     }).config({ name: "payment-collection-query" })
 
+    // Determine whether to cancel+recreate or update in place.
+    //
+    // AUTHORIZED + amount decreased/same: keep the authorization alive
+    // for partial capture. Most providers (Stripe, Adyen, PayPal) support
+    // capturing an amount ≤ the authorized amount.
+    //
+    // AUTHORIZED + amount increased: must cancel and recreate since
+    // providers can't capture more than the authorized amount.
+    //
+    // PARTIALLY_AUTHORIZED: intermediate state — always recreate.
     const shouldRecreate = transform(
-      { existingPaymentCollection },
-      ({ existingPaymentCollection }) =>
-        existingPaymentCollection?.status ===
-          PaymentCollectionStatus.AUTHORIZED ||
-        existingPaymentCollection?.status ===
-          PaymentCollectionStatus.PARTIALLY_AUTHORIZED
+      { existingPaymentCollection, amountPending },
+      ({ existingPaymentCollection, amountPending }) => {
+        if (!existingPaymentCollection) return false
+
+        const status = existingPaymentCollection.status
+
+        if (status === PaymentCollectionStatus.PARTIALLY_AUTHORIZED) {
+          return true
+        }
+
+        if (status === PaymentCollectionStatus.AUTHORIZED) {
+          const authorizedAmount = existingPaymentCollection.amount ?? 0
+          return MathBN.gt(amountPending, authorizedAmount)
+        }
+
+        return false
+      }
     )
 
     const amountPending = transform({ order, input }, ({ order, input }) => {
