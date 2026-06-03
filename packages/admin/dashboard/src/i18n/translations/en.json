@@ -62,7 +62,8 @@
     "unsavedChangesDescription": "You have unsaved changes that will be lost if you exit this form.",
     "includesTaxTooltip": "Prices in this column are tax inclusive.",
     "excludesTaxTooltip": "Prices in this column are tax exclusive.",
-    "noMoreData": "No more data"
+    "noMoreData": "No more data",
+    "quantityPrice": "Quantity Price"
   },
   "json": {
     "header": "JSON",
@@ -2453,6 +2454,27 @@
       },
       "edit": {
         "successToast": "Prices were successfully updated."
+      }
+    },
+    "quantityPricing": {
+      "header": "Quantity pricing - {{name}}",
+      "description": "Set different prices based on quantity tiers.",
+      "actions": {
+        "addPrice": "Add price"
+      },
+      "rules": {
+        "amount": "Amount",
+        "minQuantity": "Min quantity",
+        "maxQuantity": "Max quantity",
+        "qty": "QTY",
+        "pcs": "PCS",
+        "allQuantities": "All quantities",
+        "min": "Min",
+        "max": "Max"
+      },
+      "errors": {
+        "minGreaterThanMax": "Minimum quantity cannot be greater than maximum quantity",
+        "mustBePositive": "Quantity must be at least 1"
       }
     },
     "fields": {
