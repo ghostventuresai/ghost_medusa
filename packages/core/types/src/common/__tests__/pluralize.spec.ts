@@ -59,4 +59,17 @@ describe("Pluralize", () => {
     expectTypeOf<Pluralize<"tooth">>().toEqualTypeOf<"teeth">()
     expectTypeOf<Pluralize<"foot">>().toEqualTypeOf<"feet">()
   })
+
+  test("pluralize compound words ending with info", () => {
+    expectTypeOf<
+      Pluralize<"CountryCompanyInfo">
+    >().toEqualTypeOf<"CountryCompanyInfos">()
+    expectTypeOf<Pluralize<"SoftInfo">>().toEqualTypeOf<"SoftInfos">()
+  })
+
+  test("pluralize common words with suffix false positives", () => {
+    expectTypeOf<Pluralize<"Price">>().toEqualTypeOf<"Prices">()
+    expectTypeOf<Pluralize<"Email">>().toEqualTypeOf<"Emails">()
+    expectTypeOf<Pluralize<"Metadata">>().toEqualTypeOf<"Metadatas">()
+  })
 })
