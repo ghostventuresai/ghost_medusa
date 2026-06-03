@@ -1,5 +1,16 @@
 # @medusajs/utils
 
+## 2.15.6
+
+### Patch Changes
+
+- [#15591](https://github.com/medusajs/medusa/pull/15591) [`801dbdb2ae70152aaa5917590885bd36bd44efc4`](https://github.com/medusajs/medusa/commit/801dbdb2ae70152aaa5917590885bd36bd44efc4) Thanks [@NicolasGorga](https://github.com/NicolasGorga)! - fix(utils,product): handle array of mikroORM entities serialization and fix variant image assignment serialization issue
+
+- [#15584](https://github.com/medusajs/medusa/pull/15584) [`14af163eae35be9a204f37c5a87d0b2b59b14054`](https://github.com/medusajs/medusa/commit/14af163eae35be9a204f37c5a87d0b2b59b14054) Thanks [@christiananese](https://github.com/christiananese)! - fix(utils): preserve auth MFA defaults when auth options are customized
+
+- Updated dependencies []:
+  - @medusajs/deps@2.15.6
+
 ## 2.15.5
 
 ### Patch Changes

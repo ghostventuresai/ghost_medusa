@@ -1,5 +1,14 @@
 # @medusajs/product
 
+## 2.15.6
+
+### Patch Changes
+
+- [#15591](https://github.com/medusajs/medusa/pull/15591) [`801dbdb2ae70152aaa5917590885bd36bd44efc4`](https://github.com/medusajs/medusa/commit/801dbdb2ae70152aaa5917590885bd36bd44efc4) Thanks [@NicolasGorga](https://github.com/NicolasGorga)! - fix(utils,product): handle array of mikroORM entities serialization and fix variant image assignment serialization issue
+
+- Updated dependencies []:
+  - @medusajs/framework@2.15.6
+
 ## 2.15.5
 
 ### Patch Changes
