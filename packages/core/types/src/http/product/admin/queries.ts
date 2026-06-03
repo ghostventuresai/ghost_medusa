@@ -1,6 +1,10 @@
 import { BaseFilterable, OperatorMap } from "../../../dal"
 import { FindParams, SelectParams } from "../../common"
-import { BaseProductListParams, BaseProductOptionParams } from "../common"
+import {
+  BaseProductListParams,
+  BaseProductOptionListParams,
+  BaseProductOptionParams,
+} from "../common"
 
 /**
  * The product option's details.
@@ -134,5 +138,7 @@ export interface AdminProductExportParams extends Omit<AdminProductListParams, "
     }
   }
 }
+export interface AdminProductOptionListParams
+  extends BaseProductOptionListParams {}
 
 export interface AdminGetProductParams extends SelectParams {}
