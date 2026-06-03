@@ -26,7 +26,7 @@ export const wrapVariantsWithTotalInventoryQuantity = async (
 }
 
 export const wrapVariantsWithInventoryQuantityForSalesChannel = async (
-  req: MedusaStoreRequest<unknown>,
+  req: MedusaStoreRequest<any, any>,
   variants: VariantInput[]
 ) => {
   const salesChannelIds = transformAndValidateSalesChannelIds(req)

@@ -1,31 +1,29 @@
 import { updateCartWorkflowId } from "@medusajs/core-flows"
 import { AdditionalData, HttpTypes } from "@medusajs/framework/types"
-
-import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { MedusaResponse, MedusaStoreRequest } from "@medusajs/framework/http"
 import { Modules } from "@medusajs/framework/utils"
 import { refetchCart } from "../helpers"
 
 export const GET = async (
-  req: MedusaRequest<HttpTypes.StoreGetCartsCart>,
+  req: MedusaStoreRequest<HttpTypes.StoreGetCartsCart>,
   res: MedusaResponse<HttpTypes.StoreCartResponse>
 ) => {
   const cart = await refetchCart(
     req.params.id,
     req.scope,
-    req.queryConfig.fields
+    req.queryConfig.fields,
+    req
   )
 
   res.json({ cart })
 }
 
 export const POST = async (
-  req: MedusaRequest<
+  req: MedusaStoreRequest<
     HttpTypes.StoreUpdateCart & AdditionalData,
     HttpTypes.SelectParams
   >,
-  res: MedusaResponse<{
-    cart: HttpTypes.StoreCart
-  }>
+  res: MedusaResponse<HttpTypes.StoreCartResponse>
 ) => {
   const we = req.scope.resolve(Modules.WORKFLOW_ENGINE)
 
@@ -40,7 +38,8 @@ export const POST = async (
   const cart = await refetchCart(
     req.params.id,
     req.scope,
-    req.queryConfig.fields
+    req.queryConfig.fields,
+    req
   )
 
   res.status(200).json({ cart })
