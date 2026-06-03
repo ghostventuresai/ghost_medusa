@@ -46,10 +46,12 @@ export { Tooltip, TooltipProvider } from "./components/tooltip"
 
 // Blocks
 export * from "./blocks/data-table"
+export * from "./blocks/layout-renderer"
 
 // Hooks
 export { usePrompt } from "./hooks/use-prompt"
 export { useToggleState } from "./hooks/use-toggle-state"
+export { ExtensionContext } from "./hooks/extension-context"
 
 // Utils
 export { clx } from "./utils/clx"

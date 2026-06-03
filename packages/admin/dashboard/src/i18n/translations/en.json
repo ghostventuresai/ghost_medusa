@@ -3353,6 +3353,14 @@
     "seconds_one": "Second",
     "seconds_other": "Seconds"
   },
+  "layouts": {
+    "singleColumn": "Single Column",
+    "twoColumn": "Two Column",
+    "sections": {
+      "main": "Main",
+      "sidebar": "Sidebar"
+    }
+  },
   "views": {
     "save": "Save",
     "saveAsNew": "Save as new view",
