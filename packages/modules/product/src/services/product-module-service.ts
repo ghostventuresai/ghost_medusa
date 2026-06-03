@@ -484,18 +484,13 @@ export default class ProductModuleService
     if (isString(idOrSelector)) {
       normalizedInput = [{ id: idOrSelector, ...data }]
     } else {
-      const variants = await this.productVariantService_.list(
+      const items = await this.listAllBatched_<InferEntityType<typeof ProductVariant>>(
+        this.productVariantService_,
         idOrSelector,
-        {},
         sharedContext
       )
-
-      normalizedInput = variants.map((variant) => ({
-        id: variant.id,
-        ...data,
-      }))
+      normalizedInput = items.map((variant) => ({ id: variant.id, ...data }))
     }
-
     const variants = await this.updateVariants_(normalizedInput, sharedContext)
 
     const updatedVariants = await this.baseRepository_.serialize<
@@ -682,16 +677,12 @@ export default class ProductModuleService
       await this.productTagService_.retrieve(idOrSelector, {}, sharedContext)
       normalizedInput = [{ id: idOrSelector, ...data }]
     } else {
-      const tags = await this.productTagService_.list(
+      const items = await this.listAllBatched_<InferEntityType<typeof ProductTag>>(
+        this.productTagService_,
         idOrSelector,
-        {},
         sharedContext
       )
-
-      normalizedInput = tags.map((tag) => ({
-        id: tag.id,
-        ...data,
-      }))
+      normalizedInput = items.map((tag) => ({ id: tag.id, ...data }))
     }
 
     const tags = await this.productTagService_.update(
@@ -816,16 +807,12 @@ export default class ProductModuleService
       await this.productTypeService_.retrieve(idOrSelector, {}, sharedContext)
       normalizedInput = [{ id: idOrSelector, ...data }]
     } else {
-      const types = await this.productTypeService_.list(
+      const items = await this.listAllBatched_<InferEntityType<typeof ProductType>>(
+        this.productTypeService_,
         idOrSelector,
-        {},
         sharedContext
       )
-
-      normalizedInput = types.map((type) => ({
-        id: type.id,
-        ...data,
-      }))
+      normalizedInput = items.map((type) => ({ id: type.id, ...data }))
     }
 
     const types = await this.productTypeService_.update(
@@ -967,16 +954,12 @@ export default class ProductModuleService
       await this.productOptionService_.retrieve(idOrSelector, {}, sharedContext)
       normalizedInput = [{ id: idOrSelector, ...data }]
     } else {
-      const options = await this.productOptionService_.list(
+      const items = await this.listAllBatched_<InferEntityType<typeof ProductOption>>(
+        this.productOptionService_,
         idOrSelector,
-        {},
         sharedContext
       )
-
-      normalizedInput = options.map((option) => ({
-        id: option.id,
-        ...data,
-      }))
+      normalizedInput = items.map((option) => ({ id: option.id, ...data }))
     }
 
     const options = await this.updateOptions_(normalizedInput, sharedContext)
@@ -1207,16 +1190,12 @@ export default class ProductModuleService
       )
       normalizedInput = [{ id: idOrSelector, ...data }]
     } else {
-      const collections = await this.productCollectionService_.list(
+      const items = await this.listAllBatched_<InferEntityType<typeof ProductCollection>>(
+        this.productCollectionService_,
         idOrSelector,
-        {},
         sharedContext
       )
-
-      normalizedInput = collections.map((collection) => ({
-        id: collection.id,
-        ...data,
-      }))
+      normalizedInput = items.map((collection) => ({ id: collection.id, ...data }))
     }
 
     const collections = await this.updateCollections_(
@@ -1493,16 +1472,12 @@ export default class ProductModuleService
       )
       normalizedInput = [{ id: idOrSelector, ...data }]
     } else {
-      const categories = await this.productCategoryService_.list(
+      const items = await this.listAllBatched_<InferEntityType<typeof ProductCategory>>(
+        this.productCategoryService_ as unknown as ModulesSdkTypes.IMedusaInternalService<any>,
         idOrSelector,
-        {},
         sharedContext
       )
-
-      normalizedInput = categories.map((type) => ({
-        id: type.id,
-        ...data,
-      }))
+      normalizedInput = items.map((category) => ({ id: category.id, ...data }))
     }
 
     const categories = await this.productCategoryService_.update(
@@ -1610,18 +1585,13 @@ export default class ProductModuleService
 
       normalizedInput = [{ id: idOrSelector, ...data }]
     } else {
-      const products = await this.productService_.list(
+      const items = await this.listAllBatched_<InferEntityType<typeof Product>>(
+        this.productService_,
         idOrSelector,
-        {},
         sharedContext
       )
-
-      normalizedInput = products.map((product) => ({
-        id: product.id,
-        ...data,
-      }))
+      normalizedInput = items.map((product) => ({ id: product.id, ...data }))
     }
-
     const products = await this.updateProducts_(normalizedInput, sharedContext)
 
     const updatedProducts = await this.baseRepository_.serialize<
@@ -1815,16 +1785,12 @@ export default class ProductModuleService
 
       normalizedInput = [{ id: idOrSelector, ...data }]
     } else {
-      const productOptionValues = await this.productOptionValueService_.list(
+      const items = await this.listAllBatched_<InferEntityType<typeof ProductOptionValue>>(
+        this.productOptionValueService_,
         idOrSelector,
-        {},
         sharedContext
       )
-
-      normalizedInput = productOptionValues.map((product) => ({
-        id: product.id,
-        ...data,
-      }))
+      normalizedInput = items.map((val) => ({ id: val.id, ...data }))
     }
 
     const productOptionValues = await this.updateProductOptionValues_(
@@ -2505,6 +2471,23 @@ export default class ProductModuleService
     }
 
     return result
+  }
+
+  private async listAllBatched_<T>(
+    service: ModulesSdkTypes.IMedusaInternalService<any>,
+    selector: object,
+    sharedContext: Context,
+    batchSize = 2000
+  ): Promise<T[]> {
+    const results: T[] = []
+    let skip = 0
+    let batch: T[] = []
+    do {
+      batch = await service.list(selector, { select: ["id"], take: batchSize, skip }, sharedContext)
+      results.push(...batch)
+      skip += batchSize
+    } while (batch.length === batchSize)
+    return results
   }
 
   private async buildVariantImagesFromProduct(
